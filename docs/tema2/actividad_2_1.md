@@ -1,504 +1,157 @@
 # 🧪 Actividad 2.1: Ejecutar, inspeccionar y publicar
 
+!!! abstract "Las tres piezas de esta actividad"
+    - **Este enunciado**: qué tienes que conseguir y qué se entrega.
+    - 🧭 [**Guía 2.1**](guia_2_1.md): cómo hacer cada paso, con los comandos, y qué hacer si algo falla.
+    - 📝 [**Plantilla de memoria**](plantillas/actividad-2.1.md): cópiala al empezar y rellénala a medida que avanzas.
+
 ## Contexto
 
-A partir de ahora las piezas que despliegues viajarán empaquetadas en **imágenes de contenedor**. Antes de construir la imagen completa de Escaparate necesitas dominar el ciclo básico: ejecutar, observar, modificar, eliminar y volver a crear.
+A partir de ahora lo que despliegues viajará empaquetado en **imágenes de contenedor**. Antes de empaquetar Escaparate necesitas dominar el ciclo básico: ejecutar, observar, modificar, eliminar y volver a crear un contenedor.
 
-Después aplicarás ese conocimiento a una pieza real del proyecto: construirás una imagen de PostgreSQL capaz de inicializar automáticamente la base de datos de Escaparate.
-
-No recibirás una nueva versión de la aplicación. Utilizarás los scripts que ya existen en tu repositorio.
-
-!!! abstract "Cómo vas a trabajar"
-    **Ejecutar → observar → comparar → construir → configurar → publicar → comprobar**
-
-    La actividad tiene dos objetivos distintos: primero entenderás la diferencia entre **imagen y contenedor**; después comprobarás que una imagen propia puede construirse en tu equipo y ejecutarse desde un registro.
-
----
+Después aplicarás ese ciclo a una pieza real del proyecto: una imagen de PostgreSQL que crea sola la base de datos de Escaparate, publicada en un registro para que cualquier máquina pueda descargarla.
 
 ## Qué vas a practicar
 
-- Ejecutar contenedores con nombres y puertos publicados.
-- Utilizar logs y una shell para diagnosticar.
-- Distinguir imagen y contenedor mediante su ciclo de vida.
-- Pasar configuración mediante variables de entorno.
-- Construir una imagen sencilla con `FROM` y `COPY`.
+- Ejecutar contenedores con nombre y puerto publicado, y diagnosticarlos con logs y una shell.
+- Distinguir imagen y contenedor a través de su ciclo de vida.
+- Construir una imagen con `FROM` y `COPY` eligiendo bien el contexto.
+- Pasar la configuración con variables de entorno.
 - Publicar una imagen en GHCR y volver a descargarla.
-
----
 
 ## Requisitos previos
 
-Comprueba que Docker responde:
+- Docker funcionando: `docker version` muestra cliente y servidor.
+- Tu repositorio `daw-despliegue` con los scripts `escaparate/db/01-schema.sql` y `02-data.sql`.
+- El token personal (PAT) de la Actividad 1.2, con el permiso `write:packages`.
+- El apunte [Fundamentos de contenedores](fundamentos-contenedores.md).
 
-```bash
-docker version
-```
+!!! info "Antes de empezar: rama y carpetas"
+    Sigue la [rutina de cada práctica](../flujo-trabajo.md) con la rama **`sesion-03`** y la carpeta de entrega **`entregas/tema2/actividad-2.1/`**. Los ficheros técnicos de hoy van en **`practicas/docker/db/`**.
 
-Necesitas además:
-
-- el repositorio `daw-despliegue` de la actividad anterior;
-- los scripts:
-
-```text
-escaparate/
-└── db/
-    ├── 01-schema.sql
-    └── 02-data.sql
-```
-
-- el PAT preparado durante la Actividad 1.2.
-
-Prepara tu rama:
-
-```bash
-git switch main
-git pull --ff-only
-git switch -c sesion-03
-```
-
-Crea desde el principio:
-
-```text
-entregas/
-└── tema2/
-    └── actividad-2.1/
-        ├── actividad-2.1.md
-        └── img/
-```
-
-!!! info "Evidencias"
-    Solo se piden **cuatro evidencias**. Documenta las respuestas y reflexiones indicadas, no cada comando que ejecutes.
+!!! info "Reparto de tiempo orientativo"
+    Pasos 1 a 4 (Nginx): unos 40 minutos. Pasos 5 y 6 (imagen de base de datos): unos 30 minutos. Pasos 7 y 8: unos 20 minutos.
 
 ---
 
-## Paso 1: Ejecuta tu primer contenedor
+## Paso 1 — Ejecuta tu primer contenedor
 
-Tu primera imagen será:
+Arranca en segundo plano un contenedor llamado `web-1` a partir de la imagen `nginx:1.30.4-alpine`, publicando el puerto 80 del contenedor en el 8080 del anfitrión.
 
-```text
-nginx:1.30.4-alpine
-```
-
-Arranca un contenedor con estas decisiones:
-
-```text
-segundo plano
-nombre: web-1
-puerto del anfitrión: 8080
-puerto del contenedor: 80
-```
-
-Construye el comando a partir del patrón:
-
-```text
-docker run -d --name <nombre> -p <host>:<contenedor> <imagen>
-```
-
-Después comprueba:
-
-```bash
-docker ps
-```
-
-y abre:
-
-```text
-http://localhost:8080
-```
-
-Debe aparecer la página inicial de Nginx.
-
-!!! tip "Fíjate en la imagen"
-    Utilizamos una etiqueta concreta (`1.30.4-alpine`) en lugar de depender de una etiqueta flotante como `latest`.
+**Comprueba**: `docker ps` lo muestra en ejecución y `http://localhost:8080` enseña la página de bienvenida de Nginx.
 
 ---
 
-## Paso 2: Obsérvalo desde fuera y desde dentro
+## Paso 2 — Obsérvalo desde fuera y desde dentro
 
-Recarga varias veces la página y consulta los logs:
+Haz varias peticiones correctas y una a una ruta que no exista, y consulta los logs del contenedor. Después abre una shell dentro de `web-1`, averigua qué sistema operativo usa y desde qué directorio sirve Nginx sus ficheros, y modifica la página de bienvenida con un texto reconocible.
 
-```bash
-docker logs web-1
-```
+**Comprueba**: en los logs distingues peticiones correctas y fallidas, y el navegador muestra tu modificación.
 
-Solicita también:
-
-```text
-http://localhost:8080/no-existe
-```
-
-y vuelve a mirar los logs.
-
-**Comprueba:** puedes distinguir peticiones correctas y fallidas.
-
-Entra después en el contenedor:
-
-```bash
-docker exec -it web-1 sh
-```
-
-Averigua:
-
-1. qué sistema operativo utiliza;
-2. desde qué directorio sirve Nginx sus ficheros.
-
-Puedes ayudarte de:
-
-```bash
-cat /etc/os-release
-nginx -T 2>/dev/null | grep -E 'root|index'
-```
-
-Modifica la página de bienvenida dentro del contenedor para que muestre un texto reconocible. Sal de la shell y recarga el navegador.
-
-**Comprueba:** el navegador muestra tu modificación.
-
-**Evidencia 1:** captura donde se vea `web-1` en ejecución y los logs con al menos una petición correcta y otra fallida.
+**Evidencia 1**: `web-1` en ejecución y sus logs con al menos una petición correcta y otra fallida.
 
 ---
 
-## Paso 3: Comprueba qué pertenece a la imagen y qué al contenedor
+## Paso 3 — Qué pertenece a la imagen y qué al contenedor
 
-Aquí está el experimento principal de esta primera parte.
+Es el experimento central de la primera parte. Haz las tres pruebas en orden y apunta el resultado de cada una en la memoria:
 
-### 3.1. Detener no es eliminar
+1. **Detén y vuelve a arrancar** `web-1`. ¿Sigue tu modificación?
+2. **Crea `web-2`** desde la misma imagen, en el puerto 8081. Compara las dos páginas y después modifica `web-2` con otro texto.
+3. **Elimina `web-1` y créalo de nuevo** con el mismo nombre, puerto e imagen. ¿Sigue tu modificación?
 
-Detén y vuelve a arrancar `web-1`:
+**Comprueba**: el cambio sobrevive a `stop` + `start`, `web-1` y `web-2` muestran contenidos distintos y, tras eliminar y recrear `web-1`, vuelve a aparecer la página original.
 
-```bash
-docker stop web-1
-docker start web-1
-```
-
-Abre de nuevo:
-
-```text
-http://localhost:8080
-```
-
-**Comprueba:** tu modificación continúa allí.
-
-### 3.2. Dos contenedores, una misma imagen
-
-Crea un segundo contenedor desde **la misma imagen**:
-
-```text
-nombre: web-2
-puerto del anfitrión: 8081
-puerto del contenedor: 80
-```
-
-Compara:
-
-```text
-http://localhost:8080
-http://localhost:8081
-```
-
-El primer contenedor debe mostrar tu modificación; el segundo, la página original.
-
-Modifica ahora `web-2` con un texto diferente.
-
-**Evidencia 2:** captura donde se vea que `web-1` y `web-2`, creados desde la misma imagen, muestran contenido distinto.
-
-### 3.3. Eliminar sí cambia el resultado
-
-Elimina `web-1` y créalo de nuevo con:
-
-```text
-mismo nombre
-mismo puerto
-misma imagen
-```
-
-**Comprueba:** la modificación que hiciste originalmente en `web-1` ha desaparecido.
-
-En `actividad-2.1.md` responde brevemente:
-
-1. ¿Por qué `stop` y `start` conservaron el cambio?
-2. ¿Por qué `web-1` y `web-2` podían contener ficheros diferentes?
-3. ¿Por qué eliminar y recrear hizo desaparecer la modificación?
-4. ¿Qué problema tendría este comportamiento si el fichero modificado contuviera datos importantes?
-
-!!! question "La idea que debes conservar"
-    ¿Dónde estaba realmente escrito tu cambio: en la imagen o en la capa de escritura del contenedor?
+**Evidencia 2**: `web-1` y `web-2`, creados desde la misma imagen, mostrando contenido distinto.
 
 ---
 
-## Paso 4: Limpia el experimento
+## Paso 4 — Limpia el experimento
 
-Detén y elimina los contenedores de Nginx.
+Detén y elimina todos los contenedores de Nginx.
 
-Comprueba:
-
-```bash
-docker ps -a
-```
-
-No debe quedar ningún contenedor de esta primera parte.
-
-??? info "Si te sobra tiempo"
-    Ejecuta `docker system df` antes y después de limpiar y observa qué recursos ocupan espacio en el equipo.
+**Comprueba**: `docker ps -a` no muestra ningún contenedor de esta primera parte.
 
 ---
 
-## Paso 5: Construye la imagen de base de datos
+## Paso 5 — Construye la imagen de base de datos
 
-Ahora utilizarás una imagen oficial como punto de partida para crear una imagen propia.
+Crea `practicas/docker/db/Dockerfile` que parta de `postgres:18-alpine` y copie `01-schema.sql` y `02-data.sql` a `/docker-entrypoint-initdb.d/`. PostgreSQL ejecuta los scripts de esa carpeta cuando arranca con el directorio de datos vacío.
 
-Los scripts de Escaparate están en:
+Construye la imagen **desde la raíz del repositorio** con el nombre `escaparate-db:1.0.0`. Fíjate en que el Dockerfile y los scripts están en carpetas distintas: el contexto de construcción tiene que incluir las dos.
 
-```text
-escaparate/db/
-├── 01-schema.sql
-└── 02-data.sql
-```
-
-La imagen oficial de PostgreSQL ejecuta los scripts de `/docker-entrypoint-initdb.d/` cuando inicializa un directorio de datos vacío.
-
-Crea:
-
-```text
-practicas/
-└── docker/
-    └── db/
-        └── Dockerfile
-```
-
-El Dockerfile debe:
-
-1. partir de `postgres:18-alpine`;
-2. copiar `01-schema.sql` y `02-data.sql` a `/docker-entrypoint-initdb.d/`.
-
-!!! info "La decisión importante: el contexto"
-    El Dockerfile está en `practicas/docker/db/`, pero los scripts están en `escaparate/db/`.
-
-    Los caminos utilizados por `COPY` se interpretan respecto al **contexto de construcción**, no respecto a la carpeta donde está el Dockerfile.
-
-Construye desde la raíz de `daw-despliegue` utilizando:
-
-```text
-Dockerfile: practicas/docker/db/Dockerfile
-imagen: escaparate-db:1.0.0
-contexto: .
-```
-
-Puedes partir de esta forma:
-
-```bash
-docker build -f <Dockerfile> -t <imagen> <contexto>
-```
-
-Comprueba:
-
-```bash
-docker image ls escaparate-db:1.0.0
-```
-
-!!! info "Inicializar no es migrar"
-    Este mecanismo es útil para aprender a construir la imagen y crear una base inicial. La evolución de un esquema real suele gestionarse mediante herramientas de migración como Flyway o Liquibase.
+**Comprueba**: `docker image ls escaparate-db:1.0.0` muestra la imagen.
 
 ---
 
-## Paso 6: Ejecuta la misma imagen con configuración distinta
+## Paso 6 — La misma imagen con configuraciones distintas
 
-Arranca un contenedor de `escaparate-db:1.0.0` con:
+Arranca un contenedor `bd-1` de tu imagen, publicando el puerto 5432 en el 5433, con usuario `alumno`, una contraseña de prueba y base de datos `escaparate`. Cuando PostgreSQL esté preparado, cuenta los productos de la tabla `productos`.
 
-```text
-nombre: bd-1
-puerto publicado: 5433:5432
-POSTGRES_USER: alumno
-POSTGRES_PASSWORD: una contraseña de prueba
-POSTGRES_DB: escaparate
-```
+Después elimina `bd-1` y crea `bd-2` desde **la misma imagen** con otro usuario y otra contraseña. Repite la consulta.
 
-Utiliza `-e NOMBRE=valor` para cada variable.
+**Comprueba**: las dos veces aparecen **8** productos.
 
-Espera a que PostgreSQL esté preparado. Puedes comprobarlo con:
-
-```bash
-docker logs bd-1
-```
-
-Cuando esté listo, ejecuta dentro del contenedor:
-
-```bash
-docker exec bd-1 \
-  psql -U alumno -d escaparate \
-  -c "SELECT count(*) FROM productos;"
-```
-
-El resultado debe ser:
-
-```text
-8
-```
-
-Elimina `bd-1` y crea `bd-2` desde **la misma imagen**, pero con un usuario y una contraseña de prueba diferentes.
-
-Vuelve a ejecutar la consulta utilizando el nuevo usuario.
-
-**Comprueba:** la imagen sigue creando el esquema de Escaparate y aparecen los mismos **8 productos**.
-
-**Evidencia 3:** captura de la consulta realizada sobre `bd-2` con resultado `8`. No muestres ninguna credencial real.
-
-!!! question "Reflexiona"
-    La imagen ha funcionado con dos configuraciones distintas. ¿Dónde estaban esos valores si no estaban dentro de la imagen? ¿Qué problema tendría escribir una contraseña real en el Dockerfile?
+**Evidencia 3**: la consulta sobre `bd-2` con resultado `8`, sin mostrar ninguna contraseña.
 
 ---
 
-## Paso 7: Publica la imagen en GHCR
+## Paso 7 — Publica la imagen en GHCR
 
-Hasta ahora la imagen existe únicamente en tu equipo. Ahora vas a convertirla en una pieza que pueda descargarse desde otra máquina.
+Publica tu imagen como `ghcr.io/<usuario>/escaparate-db:1.0.0` y haz el paquete **público** en GitHub.
 
-### 7.1. Inicia sesión
+Después demuestra que tu copia local ya no hace falta: cierra la sesión del registro, borra los contenedores de PostgreSQL y las dos referencias locales de la imagen, y vuelve a descargarla **sin iniciar sesión**. Arráncala con otras credenciales de prueba.
 
-```bash
-docker login ghcr.io -u <tu-usuario>
-```
+**Comprueba**: la imagen descargada vuelve a dar `8` productos.
 
-Cuando Docker solicite la contraseña, utiliza el PAT preparado para GHCR.
+**Evidencia 4**: el paquete público en GitHub y la descarga desde GHCR después de haber borrado las copias locales.
 
-!!! danger "No pegues el token en comandos que vayas a documentar"
-    El PAT no debe aparecer en capturas, Markdown ni historial del repositorio.
-
-### 7.2. Etiqueta y publica
-
-Añade la referencia:
-
-```text
-ghcr.io/<tu-usuario>/escaparate-db:1.0.0
-```
-
-utilizando `docker tag`, y publícala con `docker push`.
-
-Después localiza el paquete en GitHub y configúralo como **público**.
-
-### 7.3. Demuestra que la copia local ya no es necesaria
-
-Cierra la sesión:
-
-```bash
-docker logout ghcr.io
-```
-
-Elimina primero los contenedores de PostgreSQL que queden y después las dos referencias locales:
-
-```bash
-docker image rm ghcr.io/<tu-usuario>/escaparate-db:1.0.0
-docker image rm escaparate-db:1.0.0
-```
-
-Comprueba que ya no aparece:
-
-```bash
-docker image ls escaparate-db:1.0.0
-```
-
-Descárgala de nuevo **sin iniciar sesión**:
-
-```bash
-docker pull ghcr.io/<tu-usuario>/escaparate-db:1.0.0
-```
-
-Arráncala con unas nuevas credenciales de prueba y verifica de nuevo que:
-
-```sql
-SELECT count(*) FROM productos;
-```
-
-devuelve `8`.
-
-**Evidencia 4:** captura donde se vea el paquete público en GitHub y la descarga posterior desde GHCR después de haber eliminado las referencias locales.
+!!! danger "El token no se documenta"
+    El PAT no puede aparecer en capturas, en la memoria ni en el historial.
 
 ---
 
-## Paso 8: Documenta e integra
+## Paso 8 — Cierra la práctica
 
-Revisa `actividad-2.1.md`. Debe contener únicamente:
+Completa la memoria y cierra con la [rutina de cada práctica](../flujo-trabajo.md#al-terminar-la-practica): Pull Request `sesion-03 → main`, comprobaciones en verde y fusión con merge commit.
 
-- las respuestas del Paso 3;
-- la reflexión sobre configuración del Paso 6;
-- las cuatro evidencias;
-- cualquier incidencia relevante y cómo la resolviste.
+---
 
-!!! tip "No conviertas la entrega en una transcripción"
-    Los comandos reales, el Dockerfile y el historial ya están en el repositorio. Documenta **decisiones, resultados y evidencias**, no cada pulsación de teclado.
+## Verificación
 
-Registra los cambios de `sesion-03`, publícalos y abre una Pull Request:
-
-```text
-sesion-03 → main
-```
-
-Espera a que terminen las comprobaciones. Si son correctas, revisa los cambios y fusiona mediante **Create a merge commit**.
-
-Actualiza después tu rama principal:
+El profesor borrará cualquier copia local de tu imagen y ejecutará:
 
 ```bash
-git switch main
-git pull --ff-only
+docker logout ghcr.io 2>/dev/null || true
+docker pull ghcr.io/<usuario>/escaparate-db:1.0.0
+docker run -d --name verifica -p 5434:5432 \
+  -e POSTGRES_USER=profesor -e POSTGRES_PASSWORD=prueba-verificacion \
+  -e POSTGRES_DB=escaparate \
+  ghcr.io/<usuario>/escaparate-db:1.0.0
+until docker exec verifica pg_isready -U profesor -d escaparate >/dev/null 2>&1; do sleep 1; done
+docker exec verifica psql -U profesor -d escaparate -c "SELECT count(*) FROM productos;"
+docker rm -f verifica
 ```
 
-Comprueba:
+Y debe observarse:
 
-```bash
-git log --graph --oneline --all --decorate
-```
+- la imagen se descarga sin iniciar sesión;
+- la consulta devuelve **8**, con credenciales que no son las tuyas;
+- `practicas/docker/db/Dockerfile` no contiene ninguna contraseña.
 
 ---
 
 ## Qué se entrega
 
-Antes de terminar, comprueba:
-
-- [ ] `actividad-2.1.md` con respuestas, reflexiones y cuatro evidencias;
-- [ ] `practicas/docker/db/Dockerfile`;
-- [ ] imagen pública `ghcr.io/<usuario>/escaparate-db:1.0.0`;
-- [ ] prueba de que la imagen funciona después de volver a descargarla;
-- [ ] Pull Request `sesion-03 → main` fusionada.
-
-!!! info "Dónde queda la entrega"
-    La documentación y el Dockerfile quedan versionados en el repositorio privado. La imagen de GHCR es pública únicamente para permitir su descarga y comprobación.
-
-??? info "Cómo se comprobará"
-    El profesor podrá eliminar cualquier copia local, descargar la imagen pública y arrancarla con credenciales de prueba distintas.
-
-    Una comprobación equivalente sería:
-
-    ```bash
-    docker logout ghcr.io 2>/dev/null || true
-    docker rm -f verifica 2>/dev/null || true
-    docker image rm ghcr.io/<usuario>/escaparate-db:1.0.0 2>/dev/null || true
-
-    docker pull ghcr.io/<usuario>/escaparate-db:1.0.0
-
-    docker run -d --name verifica -p 5434:5432 \
-      -e POSTGRES_USER=profesor \
-      -e POSTGRES_PASSWORD=prueba-verificacion \
-      -e POSTGRES_DB=escaparate \
-      ghcr.io/<usuario>/escaparate-db:1.0.0
-
-    until docker exec verifica \
-      pg_isready -U profesor -d escaparate >/dev/null 2>&1; do
-      sleep 1
-    done
-
-    docker exec verifica \
-      psql -U profesor -d escaparate \
-      -c "SELECT count(*) FROM productos;"
-
-    docker rm -f verifica
-    ```
-
-    La consulta debe devolver **8**.
+- [ ] `practicas/docker/db/Dockerfile`.
+- [ ] Imagen pública `ghcr.io/<usuario>/escaparate-db:1.0.0`.
+- [ ] `entregas/tema2/actividad-2.1/actividad-2.1.md` con las respuestas, las reflexiones y las cuatro evidencias.
+- [ ] Pull Request `sesion-03 → main` fusionada con merge commit.
 
 ---
 
 ## ✅ Cierre
 
-Has comprobado de forma práctica que **imagen y contenedor no son lo mismo**: varios contenedores pueden partir del mismo contenido y mantener estados independientes, y eliminar un contenedor elimina también su capa de escritura.
+Has comprobado que **imagen y contenedor no son lo mismo**: varios contenedores parten del mismo contenido y mantienen estados independientes, y al eliminar un contenedor se pierde su capa de escritura. También has construido y publicado una imagen propia que recibe su configuración desde fuera.
 
-Después has construido una imagen propia de PostgreSQL, has mantenido la configuración fuera del paquete y la has publicado en un registro.
-
-En la próxima sesión aplicarás el mismo proceso a la aplicación completa de Escaparate.
+En la próxima sesión harás lo mismo con la aplicación completa de Escaparate.
