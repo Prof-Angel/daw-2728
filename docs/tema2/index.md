@@ -26,9 +26,14 @@ Los criterios de análisis de arquitecturas y de estructura de la aplicación se
 
 **Actividades:**
 
-- [Actividad 2.1 — Ejecutar, inspeccionar y publicar](actividad_2_1.md)
-- [Actividad 2.2 — Empaquetar Escaparate](actividad_2_2.md)
-- [Actividad 2.3 — El conjunto entero con un comando](actividad_2_3.md)
+| Sesión | Actividad | Guía | Plantilla de memoria |
+|---|---|---|---|
+| S3 | [2.1 — Ejecutar, inspeccionar y publicar](actividad_2_1.md) | [Guía 2.1](guia_2_1.md) | [actividad-2.1.md](plantillas/actividad-2.1.md) |
+| S4 | [2.2 — Empaquetar Escaparate](actividad_2_2.md) | [Guía 2.2](guia_2_2.md) | [actividad-2.2.md](plantillas/actividad-2.2.md) |
+| S5 | [2.3 — El conjunto entero con un comando](actividad_2_3.md) | [Guía 2.3](guia_2_3.md) | [actividad-2.3.md](plantillas/actividad-2.3.md) |
+
+!!! tip "Antes y después de cada práctica"
+    Cada actividad se hace en su rama y se cierra con una Pull Request, con la memoria en `entregas/tema2/` y los ficheros técnicos en `practicas/`. Repasa la [rutina de cada práctica](../flujo-trabajo.md).
 
 ---
 
