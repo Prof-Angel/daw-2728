@@ -54,7 +54,10 @@ En la defensa final presentas las cuatro y respondes a la pregunta que resume el
     Haz clic en cualquier tema para empezar. Dentro de cada uno están los apuntes y las actividades en orden.
 
 !!! info "Cómo son las actividades"
-    Cada actividad tiene un enunciado con pasos numerados y está dimensionada para una sesión de trabajo. La sección **Verificación** recoge las comprobaciones que permiten dar la práctica por válida y **Qué se entrega** sirve como referencia de corrección.
+    Cada actividad está dimensionada para una sesión y tiene tres piezas: el **enunciado** (qué conseguir, cómo se verifica y qué se entrega), la **guía** (cómo hacerlo y qué hacer si algo falla) y la **plantilla de memoria** (con las reflexiones ya puestas). La sección **Qué se entrega** del enunciado es la referencia de corrección.
+
+!!! tip "Antes y después de cada práctica"
+    Desde la Actividad 1.2, cada práctica se hace en una rama `sesion-NN` y se cierra con una Pull Request. La memoria va en `entregas/` y los ficheros técnicos en `practicas/`. Todo está explicado en [Cómo trabajar con GitHub en cada práctica](flujo-trabajo.md).
 
 !!! note "Transferencia de archivos y servicios de red (RA4 y RA5)"
     Estos resultados se acreditan principalmente durante la **Formación en Empresa**. En el aula aparecen DNS y herramientas como `dig` cuando son necesarias para publicar y diagnosticar aplicaciones.

@@ -18,7 +18,7 @@
 
 ✅ Se han descrito los requerimientos del proceso de implantación de una aplicación web.
 
-**Del RA6** — el criterio de integración continua se acredita en el Tema 5:
+**Del RA6** — el criterio de integración continua se acredita en el Tema 4:
 
 ✅ Se han identificado diferentes herramientas de generación de documentación.
 
@@ -43,8 +43,13 @@
 
 **Actividades:**
 
-- [Actividad 1.1 — Qué se puede saber de un despliegue desde fuera](actividad_1_1.md)
-- [Actividad 1.2 — Tu repositorio como herramienta de despliegue](actividad_1_2.md)
+| Sesión | Actividad | Guía | Plantilla de memoria |
+|---|---|---|---|
+| S1 | [1.1 — Qué se puede saber de un despliegue desde fuera](actividad_1_1.md) | [Guía 1.1](guia_1_1.md) | [actividad-1.1.md](plantillas/actividad-1.1.md) |
+| S2 | [1.2 — Tu repositorio como herramienta de despliegue](actividad_1_2.md) | [Guía 1.2](guia_1_2.md) | [actividad-1.2.md](plantillas/actividad-1.2.md) |
+
+!!! tip "Cómo usar las tres piezas"
+    Lee primero el **enunciado**: dice qué tienes que conseguir y qué se entrega. Abre la **guía** cuando necesites saber cómo hacer un paso o algo falle. Copia la **plantilla** al empezar y rellénala a medida que avanzas: las preguntas de reflexión ya están en ella.
 
 ---
 

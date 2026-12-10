@@ -25,4 +25,4 @@
 ---
 
 !!! note "Cómo encaja este tema"
-    Las cinco sesiones construyen un único sistema: Nginx publica y controla la entrada; Spring Boot/Tomcat ejecuta la aplicación. Las sesiones 6–9 se concentran principalmente en RA2 y la sesión 10 abre el backend y trabaja los aspectos principales de RA3.
+    Las seis sesiones (S6 a S11) construyen un único sistema: Nginx publica y controla la entrada; Spring Boot/Tomcat ejecuta la aplicación. Las sesiones 6–9 se concentran principalmente en RA2, con una actividad por sesión. La Actividad 3.5 ocupa las sesiones 10 y 11: abre el backend y trabaja los aspectos principales de RA3.

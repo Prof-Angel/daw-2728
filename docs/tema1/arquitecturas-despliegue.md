@@ -374,8 +374,8 @@ Cada una de estas necesidades irá encontrando respuesta a lo largo del módulo:
 | 5 · Punto de entrada, proxy y balanceo | **Tema 3 · Sesión 7** |
 | 6 · HTTPS y exposición segura de servicios | **Tema 3 · Sesión 8** |
 | 7 · Estado, logs y métricas | **Tema 3 · Sesión 9** |
-| 8 · Disponibilidad, sesiones y rendimiento | **Tema 3 · Sesión 10** |
-| 9 · Integración y despliegue continuos | **Tema 4 · Sesiones 11 a 13** |
+| 8 · Disponibilidad, sesiones y rendimiento | **Tema 3 · Sesiones 10 y 11** |
+| 9 · Integración y despliegue continuos | **Tema 4 · Sesiones 12 y 13** |
 | 10 · Orquestación y actualizaciones progresivas | **Tema 5 · Sesiones 14 a 16** |
 
 Visto en conjunto, el módulo sigue una progresión sencilla: primero aprendemos a **controlar y reproducir** el despliegue, después a **publicarlo y operarlo**, y finalmente a **automatizarlo y orquestarlo**:
