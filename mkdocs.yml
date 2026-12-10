@@ -27,6 +27,7 @@ theme:
 
 nav:
   - Inicio: index.md
+  - Cómo trabajar con GitHub en cada práctica: flujo-trabajo.md
 
   - Tema 1 - Punto de partida:
       - Tema 1 - Introducción: tema1/index.md

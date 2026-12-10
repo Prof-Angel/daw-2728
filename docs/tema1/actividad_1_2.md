@@ -125,6 +125,9 @@ Publica los cambios y abre una Pull Request `sesion-02 → main`. Su descripció
 
 **Comprueba**: el historial muestra el trabajo de `sesion-02` y su integración en `main`.
 
+!!! tip "Esta es la rutina de todo el curso"
+    Rama de la sesión, memoria en `entregas/`, Pull Request y fusión. A partir de la 2.1 la repetirás en cada práctica, y en la 2.1 los ficheros técnicos empezarán a ir en `practicas/`. Está resumida en [Cómo trabajar con GitHub en cada práctica](../flujo-trabajo.md): léela antes de la próxima sesión.
+
 **Evidencia 3**: la Pull Request antes de fusionarla, con la comprobación en verde.
 
 ---
@@ -184,4 +187,4 @@ Todo queda en el repositorio. No hace falta subir nada a Aules ni generar un PDF
 
 Tu repositorio ya es más que un sitio donde guardar código: contiene **historial, documentación, decisiones de configuración y estados identificables**. Y has practicado una regla que usarás todo el curso: **para corregir un problema, primero mira dónde está el cambio y si el historial ya se ha compartido**.
 
-En la próxima sesión ese repositorio empezará a construir y ejecutar Escaparate de forma reproducible.
+En la próxima sesión ese repositorio empezará a construir y ejecutar Escaparate de forma reproducible. Antes, repasa [la rutina de antes y después de cada práctica](../flujo-trabajo.md).

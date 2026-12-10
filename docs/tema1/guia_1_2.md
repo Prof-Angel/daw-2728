@@ -263,6 +263,9 @@ git push
 
 ## Paso 8 — Pull Request
 
+Esta es la primera vez que cierras una práctica así. Desde la 2.1 harás siempre lo mismo: tienes la rutina completa en [Cómo trabajar con GitHub en cada práctica](../flujo-trabajo.md).
+
+
 En GitHub: **Pull requests → New pull request**, con *base* `main` y *compare* `sesion-02`. En la descripción:
 
 ```markdown
