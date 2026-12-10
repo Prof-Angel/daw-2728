@@ -85,23 +85,35 @@
 
 ---
 
+## Calendario de sesiones
+
+| Tema | Sesiones | Actividades | RA |
+|---|---|---|---|
+| 1 · Punto de partida | S1, S2 | 1.1, 1.2 | RA1, RA6 |
+| 2 · Virtualización y contenedores | S3, S4, S5 | 2.1, 2.2, 2.3 | RA1 |
+| 3 · Publicación y ejecución de aplicaciones web | S6 a S11 | 3.1 a 3.4 (una por sesión) y 3.5 (S10 y S11) | RA2, RA3 |
+| 4 · Integración y despliegue continuos | S12, S13 | 4.1, 4.2 | RA6 |
+| 5 · Orquestación de contenedores | S14, S15, S16 | 5.1, 5.2, 5.3 | RA1, RA2, RA3 |
+
+---
+
 ## Dónde se trabaja cada RA
 
 | RA | Tema | Sesiones | Peso orientativo |
 |---|---|---|---|
 | RA1 | Temas 1, 2 y 5 | S1, S3, S4, S5, S14–S16 | 30 % |
 | RA2 | Tema 3 (+Tema 5) | S6–S9, S14–S16 | 30 % |
-| RA3 | Tema 3 (+Tema 5) | S10, S14–S16 | 15 % |
-| RA6 | Temas 1 y 4 | S2, S11–S13 | 25 % |
+| RA3 | Tema 3 (+Tema 5) | S10, S11, S14–S16 | 15 % |
+| RA6 | Temas 1 y 4 | S2, S12, S13 | 25 % |
 | RA4 | — | Formación en Empresa | — |
 | RA5 | — | Formación en Empresa | — |
 
 !!! info "Cómo se reparten los RA entre los temas"
     **RA1** se reparte entre el Tema 1 —arquitecturas, protocolos, estructura de la aplicación y requerimientos de implantación— y el Tema 2 —virtualización en contenedores y pruebas de funcionamiento—. El Tema 5 vuelve sobre él al consolidar esos principios en un orquestador.
 
-    **RA2 y RA3** comparten ahora el Tema 3 porque la arquitectura que se construye no separa artificialmente publicación y ejecución: Nginx actúa como entrada web y proxy, mientras Spring Boot/Tomcat ejecuta el backend. Las sesiones 6–9 se concentran en RA2 y la sesión 10 introduce de forma explícita RA3. El Tema 5 reutiliza ambos RA en un entorno orquestado.
+    **RA2 y RA3** comparten ahora el Tema 3 porque la arquitectura que se construye no separa artificialmente publicación y ejecución: Nginx actúa como entrada web y proxy, mientras Spring Boot/Tomcat ejecuta el backend. Las sesiones 6–9 se concentran en RA2 y las sesiones 10 y 11 trabajan RA3 con la Actividad 3.5: servidor de aplicaciones, sesiones compartidas y rendimiento. El Tema 5 reutiliza ambos RA en un entorno orquestado.
 
-    **RA6** se reparte entre el Tema 1 —documentación y control de versiones— y el Tema 4 —integración y despliegue continuos—. La sesión liberada al compactar servidores de aplicaciones se incorpora a este bloque, que pasa a ocupar S11–S13.
+    **RA6** se reparte entre el Tema 1 —documentación y control de versiones— y el Tema 4 —integración y despliegue continuos—, que ocupa las sesiones 12 y 13.
 
 !!! note "RA4 y RA5"
     Se acreditan durante la Formación en Empresa mediante evidencia documental: uso de SFTP y gestión de accesos para el RA4; alta y modificación de registros DNS y autenticación contra el directorio corporativo para el RA5. En el aula se trabajan además los registros A/CNAME y el diagnóstico con `dig` cuando son necesarios para sitios virtuales, publicación y certificados.

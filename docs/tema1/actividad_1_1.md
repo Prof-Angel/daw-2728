@@ -1,281 +1,131 @@
 # 🧪 Actividad 1.1: Qué se puede saber de un despliegue desde fuera
 
+!!! abstract "Las tres piezas de esta actividad"
+    - **Este enunciado**: qué tienes que conseguir y qué se entrega.
+    - 🧭 [**Guía 1.1**](guia_1_1.md): cómo hacer cada paso, con los comandos, y qué hacer si algo falla.
+    - 📝 [**Plantilla de memoria**](plantillas/actividad-1.1.md): cópiala al empezar y rellénala a medida que avanzas.
+
 ## Contexto
 
-Es tu primer día en una empresa que despliega y mantiene aplicaciones web. Antes de dejarte tocar ningún servidor, tu responsable te propone un ejercicio sencillo: **mirar dos sitios que ya están funcionando y averiguar qué puedes demostrar sobre ellos sin acceso a ninguna máquina**.
+Es tu primer día en una empresa que despliega y mantiene aplicaciones web. Antes de dejarte tocar ningún servidor, tu responsable te propone un ejercicio: **mirar dos sitios que ya funcionan y averiguar qué puedes demostrar sobre ellos sin acceso a ninguna máquina**.
 
-No se trata de adivinar la arquitectura. Cuando una aplicación vaya lenta, falle o responda de forma extraña, muchas veces empezarás exactamente así: observando desde fuera.
-
-La parte más importante de esta actividad será distinguir entre:
-
-- **lo que has observado**;
-- **lo que puedes deducir razonablemente**;
-- **lo que no puedes saber desde fuera**.
-
-!!! abstract "Cómo vas a trabajar"
-    **Predice → observa → recoge evidencias → interpreta → concluye**
-
-    No intentes descubrir toda la arquitectura. El objetivo es aprender a distinguir entre **lo que puedes demostrar**, **lo que solo puedes inferir** y **lo que permanece oculto desde fuera**.
-
----
+No se trata de adivinar la arquitectura. Cuando una aplicación vaya lenta o falle, muchas veces empezarás exactamente así: observando desde fuera. Lo importante es separar **lo que has observado**, **lo que puedes deducir** y **lo que no puedes saber desde fuera**.
 
 ## Qué vas a practicar
 
-- Obtener e interpretar cabeceras HTTP básicas.
+- Obtener e interpretar cabeceras HTTP con `curl`.
 - Reconocer indicios de caché, CDN o proxy.
-- Analizar qué descarga realmente una página con DevTools.
-- Distinguir contenido aparentemente estático y dinámico.
-- Separar evidencia, inferencia y aspectos no observables desde fuera.
-
----
+- Medir con DevTools qué descarga realmente una página.
+- Distinguir contenido estático y dinámico.
+- Separar evidencia, inferencia y aspectos no observables.
 
 ## Requisitos previos
 
-- Navegador con herramientas de desarrollador.
-- `curl` instalado.
+- Un navegador con herramientas de desarrollador (DevTools).
+- `curl` instalado. Compruébalo con `curl --version`.
+- Haber leído el apunte [Arquitecturas y proceso de despliegue](arquitecturas-despliegue.md), sobre todo los apartados 4, 7 y 8.
 
-Comprueba:
-
-```bash
-curl --version
-```
-
----
-
-## Paso 1: Observa antes de concluir
-
-Trabajarás con estos dos sitios:
+Trabajarás con estos dos sitios. **No hace falta iniciar sesión** en ninguno:
 
 | Sitio | Qué representa |
 |---|---|
 | `https://alejandroroig.github.io/despliegue-daw/tema1/actividad_1_1/` | Documentación publicada como sitio estático |
 | `https://www.amazon.es/` | Una aplicación web comercial compleja |
 
-**No hace falta que inicies sesión ni que te crees ninguna cuenta**: todo lo que vas a mirar está disponible sin identificarse.
-
-Crea una carpeta de trabajo:
-
-```text
-actividad-1.1/
-├── actividad-1.1.md
-└── img/
-```
-
-!!! info "Hoy no necesitas saber Markdown"
-    Aunque el fichero termina en `.md`, **por ahora puedes escribir en él como si fuera un fichero de texto normal**. No necesitas conocer todavía títulos, listas, tablas, enlaces ni la sintaxis para insertar imágenes.
-
-    Guarda las capturas solicitadas dentro de `img/` con nombres reconocibles. En el documento basta con indicar a qué captura te refieres, por ejemplo:
-
-    ```text
-    Evidencia: img/cabeceras.png
-    ```
-
-    En la próxima sesión aprenderás la sintaxis básica de Markdown, darás formato al documento y enlazarás correctamente las imágenes antes de incorporarlo a tu repositorio.
-
-Antes de utilizar ninguna herramienta, en el fichero `actividad-1.1.md` escribe una breve predicción para cada sitio:
-
-- ¿esperas que sea principalmente estático o dinámico?
-- ¿esperas una carga sencilla o muchas peticiones y recursos?
-- ¿crees que podrás descubrir fácilmente cómo está desplegado?
-
-No se evalúa acertar. Al final volverás a estas predicciones.
+!!! info "Reparto de tiempo orientativo"
+    Pasos 1 y 2: unos 30 minutos. Pasos 3 y 4: unos 30 minutos. Paso 5 y revisión: unos 30 minutos.
 
 ---
 
-## Paso 2: Pregunta por las cabeceras
+## Paso 1 — Predice antes de mirar
 
-Obtén las cabeceras de cada sitio sin descargar el cuerpo de la página:
+Crea la carpeta de trabajo `actividad-1.1/` con una subcarpeta `img/` para las capturas, y copia dentro el texto de la [plantilla de memoria](plantillas/actividad-1.1.md) en un fichero llamado `actividad-1.1.md`.
 
-```bash
-curl -I https://alejandroroig.github.io/despliegue-daw/tema1/actividad_1_1/
-curl -I https://www.amazon.es/
-```
+Antes de usar ninguna herramienta, escribe en la plantilla tu predicción sobre cada sitio: si será estático o dinámico, si su carga será sencilla o con muchas peticiones, y si crees que podrás averiguar cómo está desplegado.
 
-Si algún sitio rechaza la petición `HEAD`, usa un `GET` normal descartando el contenido:
-
-```bash
-curl -sS -D - -o /dev/null https://direccion
-```
-
-Antes de sacar conclusiones, busca **pistas** en la respuesta. Además de `Content-Type`, fíjate especialmente en cabeceras relacionadas con **servidor, caché, CDN, proxy o redirecciones**. No tienen por qué aparecer todas ni existe una única combinación correcta.
-
-Recoge para cada sitio la información siguiente:
-
-```text
-WEB DE APUNTES
-Código:
-Content-Type:
-Server, si aparece:
-2 o 3 cabeceras que te den alguna pista:
-Qué puedo afirmar a partir de ellas:
-
-AMAZON
-Código:
-Content-Type:
-Server, si aparece:
-2 o 3 cabeceras que te den alguna pista:
-Qué puedo afirmar a partir de ellas:
-```
-
-!!! tip "Sobre Amazon"
-    Amazon puede responder a una petición hecha con `curl` de forma distinta a una realizada desde un navegador normal. Si aparece un `405`, un `202`, una respuesta de CloudFront o una cabecera de desafío, **no intentes sortearla ni forzar el acceso**: anota el código y las cabeceras. Esa diferencia también forma parte de la evidencia.
-
-**Captura:** guarda la salida de las cabeceras en `img/` con un nombre reconocible. En `actividad-1.1.md` indica simplemente el nombre del fichero que contiene la evidencia.
+**Comprueba**: el apartado 1 de la plantilla está relleno para los dos sitios. No se evalúa acertar.
 
 ---
 
-## Paso 3: Repite y busca señales de caché
+## Paso 2 — Pregunta por las cabeceras
 
-Pide dos veces seguidas las cabeceras de la web de apuntes:
+Obtén las cabeceras HTTP de los dos sitios **sin descargar el cuerpo de la página**. Para cada uno, anota el código de estado, el `Content-Type`, el `Server` si aparece y dos o tres cabeceras que te den pistas sobre servidor, caché, CDN o proxy. Después escribe qué puedes afirmar a partir de ellas.
 
-```bash
-curl -I https://alejandroroig.github.io/despliegue-daw/tema1/actividad_1_1/
-curl -I https://alejandroroig.github.io/despliegue-daw/tema1/actividad_1_1/
-```
+**Comprueba**: tienes los datos de los dos sitios en el apartado 2. Si Amazon responde de forma distinta a un navegador, lo anotas como observación, sin intentar sortearlo.
 
-Compara ambas respuestas. Fíjate si aparece alguna cabecera como:
-
-```text
-Age
-X-Cache
-X-Cache-Hits
-Via
-X-Served-By
-Cache-Control
-```
-
-Responde brevemente:
-
-1. ¿Hay alguna evidencia de caché, CDN o capa intermedia?
-2. ¿Qué cambia entre las dos respuestas?
-3. ¿Qué no puedes asegurar aunque veas esas cabeceras?
-
-**Captura:** guarda una captura donde puedan compararse las dos respuestas. En `actividad-1.1.md` indica el nombre del fichero correspondiente.
+**Evidencia 1**: la salida de las cabeceras de los dos sitios.
 
 ---
 
-## Paso 4: Cuenta lo que descarga realmente el navegador
+## Paso 3 — Busca señales de caché
 
-Ahora utiliza el navegador.
+Pide dos veces seguidas las cabeceras de la web de apuntes y compara las respuestas. Busca cabeceras que indiquen caché o una capa intermedia, y fíjate en cuáles cambian entre una petición y otra.
 
-Para cada sitio:
+**Comprueba**: en el apartado 3 dices si hay evidencia de caché o CDN, qué cambia entre las dos respuestas y qué no puedes asegurar aunque veas esas cabeceras.
 
-1. Abre DevTools.
-2. Ve a **Network / Red**.
-3. Limpia el registro.
-4. Recarga la página.
-5. Espera unos 10 segundos después de la carga inicial.
-6. Registra los datos.
-
-Anota los datos como texto normal:
-
-```text
-WEB DE APUNTES
-Peticiones totales aproximadas:
-Datos transferidos aproximados:
-¿Se descargan recursos desde otros dominios? ¿Cuáles?
-¿Aparecen peticiones fetch/xhr?:
-
-AMAZON
-Peticiones totales aproximadas:
-Datos transferidos aproximados:
-¿Se descargan recursos desde otros dominios? ¿Cuáles?
-¿Aparecen peticiones fetch/xhr?:
-```
-
-Después responde:
-
-> ¿Qué diferencia te parece más significativa entre ambos sitios y qué evidencia la apoya?
-
-**Capturas:** guarda en `img/` una captura de la pestaña Network de cada sitio con los totales visibles. En el documento basta con indicar los nombres de los ficheros.
+**Evidencia 2**: una captura donde se puedan comparar las dos respuestas.
 
 ---
 
-## Paso 5: Evidencia, inferencia y límites
+## Paso 4 — Cuenta lo que descarga el navegador
 
-Ahora analiza Amazon utilizando las piezas básicas de un despliegue.
+Abre cada sitio con la pestaña **Network / Red** de DevTools, con el registro limpio, y recarga. Espera unos 10 segundos y anota: número aproximado de peticiones, datos transferidos, dominios externos y si aparecen peticiones `fetch/xhr`.
 
-Para cada una, clasifica lo que sabes como:
+**Comprueba**: el apartado 4 tiene los datos de los dos sitios y la diferencia que te parece más significativa, con la evidencia que la apoya.
 
-- **Observado**: existe una evidencia directa.
-- **Inferido**: hay indicios, pero no puedes demostrarlo.
-- **No observable**: no dispones de información suficiente desde fuera.
-
-```text
-RECURSOS ESTÁTICOS
-Clasificación: observado / inferido / no observable
-Evidencia o razonamiento:
-
-APLICACIÓN / RUNTIME
-Clasificación: observado / inferido / no observable
-Evidencia o razonamiento:
-
-DATOS
-Clasificación: observado / inferido / no observable
-Evidencia o razonamiento:
-
-CONFIGURACIÓN
-Clasificación: observado / inferido / no observable
-Evidencia o razonamiento:
-
-SECRETOS
-Clasificación: observado / inferido / no observable
-Evidencia o razonamiento:
-```
-
-Cuando respondas **sí**, debes indicar qué has visto. Cuando respondas **no es observable desde fuera**, puedes añadir una inferencia razonable, pero dejando claro que no la has demostrado.
-
-Cierra con una conclusión breve de 4 a 6 líneas que incluya:
-
-1. algo que hayas podido demostrar;
-2. algo que solo puedas inferir;
-3. algo que no puedas saber desde fuera;
-4. si tus predicciones iniciales se han mantenido o han cambiado.
+**Evidencia 3**: una captura de la pestaña Network de cada sitio con los totales visibles.
 
 ---
 
-## Si te sobra tiempo: cookies y rutas inexistentes
+## Paso 5 — Separa evidencia, inferencia y límites
 
-Realiza dos comprobaciones adicionales:
+Analiza Amazon con las cinco piezas de un despliegue que viste en teoría: recursos estáticos, aplicación, datos, configuración y secretos. Clasifica cada una como **observada**, **inferida** o **no observable**, y justifícalo.
 
-1. En **Application / Storage → Cookies**, mira las cookies guardadas en cada sitio. Anota cuántas hay y si alguna parece relacionada con sesión, idioma, preferencias o protección.
-2. Solicita una ruta inventada que seguro no existe y observa qué código HTTP devuelve cada sitio.
+Cierra con una conclusión de 4 a 6 líneas que incluya algo que hayas demostrado, algo que solo puedas inferir, algo que no puedas saber desde fuera y si tus predicciones del paso 1 se han cumplido.
 
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://direccion/ruta-inventada-12345
-```
+**Comprueba**: el apartado 5 tiene las cinco piezas clasificadas, cada una con su evidencia o su razonamiento, y la conclusión.
 
-!!! warning "Cuidado con las apariencias"
-    Un sitio podría devolver `404`, `403`, una redirección o incluso `200`. Si ocurre esto último, no demuestra necesariamente que la ruta exista.
+---
+
+## Si te sobra tiempo
+
+No evaluable. Mira las cookies que guarda cada sitio (**Application → Cookies**) y pide a cada uno una ruta que no exista. Anota el código que devuelve cada sitio en el apartado final de la plantilla.
+
+---
+
+## Verificación
+
+El profesor abrirá tu `actividad-1.1.md` y comprobará que:
+
+- las predicciones están escritas **antes** de los resultados y no se han corregido después;
+- los datos de cabeceras y de Network coinciden con las capturas;
+- cada afirmación del paso 5 indica si es observación, inferencia o algo no observable, y no presenta como demostrado algo que solo se ha deducido.
 
 ---
 
 ## Qué se entrega
 
-Entrega `actividad-1.1.zip` con esta estructura:
+Un ZIP llamado `actividad-1.1.zip` con la carpeta completa, subido a la tarea de Aules:
 
 ```text
 actividad-1.1/
 ├── actividad-1.1.md
 └── img/
-    └── capturas...
+    └── (capturas)
+```
 
-El documento debe contener:
+- [ ] Predicciones iniciales de los dos sitios.
+- [ ] Cabeceras y análisis de los dos sitios (evidencia 1).
+- [ ] Comparación de caché (evidencia 2).
+- [ ] Datos de Network de los dos sitios (evidencia 3).
+- [ ] Las cinco piezas de Amazon clasificadas y justificadas.
+- [ ] Conclusión final.
 
-- [ ] predicciones iniciales;
-- [ ] cabeceras y análisis de ambos sitios;
-- [ ] comparación de caché;
-- [ ] observaciones realizadas con DevTools;
-- [ ] clasificación entre evidencia, inferencia y aspectos no observables;
-- [ ] conclusión final.
-
-!!! info "Importante"
-    Comprime la carpeta completa `actividad-1.1/` como `actividad-1.1.zip` y súbela a la tarea correspondiente de Aules. Todavía no se evalúa la sintaxis Markdown ni es necesario insertar las imágenes en el documento. Conserva la carpeta: en la próxima sesión le darás formato, enlazarás las capturas y la incorporarás a tu repositorio.
+!!! info "Todavía no hace falta Markdown"
+    Puedes escribir en `actividad-1.1.md` como en un fichero de texto normal e indicar las capturas por su nombre, por ejemplo `Evidencia: img/cabeceras.png`. En la Actividad 1.2 le darás formato y la incorporarás a tu repositorio, así que **conserva la carpeta**.
 
 ---
 
 ## ✅ Cierre
 
-Ya tienes un primer método para analizar un sistema web desde fuera: **observar, recoger evidencias e interpretar sin confundir hechos con suposiciones**.
-
-Esa forma de trabajar será fundamental cuando tengas que diagnosticar tus propios despliegues.
+Ya tienes un método para analizar un sistema web desde fuera: **observar, recoger evidencias e interpretar sin confundir hechos con suposiciones**. En la próxima sesión empezarás tu propio despliegue, y lo primero será el lugar donde va a vivir todo: tu repositorio.
